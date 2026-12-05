@@ -50,39 +50,66 @@ class CartPage extends StatelessWidget {
                     ),
                   );
                 } else {
-                  return ListView.builder(
-                    itemCount: value.products?.length,
-                    itemBuilder: (context, index) => CustomCartCard(
-                      imageUrl: cartproviderObj.products![index].image,
-                      productName: cartproviderObj.products![index].name,
-                      productPrice: cartproviderObj.products![index].price,
-                      quantity: cartproviderObj.products?[index].quantity ?? 1,
-                      onDelte: () {
-                        value.DeleteProduct(
-                          productId: cartproviderObj.products![index].id,
-                        );
-                        value.Getcarts();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text("Deleted Succeffly")),
-                        );
-                      },
-                      addquantity: () {
-                        value.UpdateQuantity(
-                          productId: cartproviderObj.products![index].id,
-                          quantity:
-                              cartproviderObj.products![index].quantity! + 1,
-                        );
-                        value.Getcarts();
-                      },
-                      removequantity: () {
-                        value.UpdateQuantity(
-                          productId: cartproviderObj.products![index].id,
-                          quantity:
-                              cartproviderObj.products![index].quantity! - 1,
-                        );
-                        value.Getcarts();
-                      },
-                    ),
+                  return Column(
+                    children: [
+                      Expanded(
+                        child: ListView.builder(
+                          itemCount: value.products!.length,
+                          itemBuilder: (context, index) {
+                            final product = value.products![index];
+
+                            return CustomCartCard(
+                              imageUrl: product.image,
+                              productName: product.name,
+                              productPrice: product.price,
+                              quantity: product.quantity ?? 1,
+                              onDelte: () async {
+                                await value.DeleteProduct(
+                                  productId: product.id,
+                                );
+                                await value.Getcarts();
+
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text("Deleted Successfully"),
+                                  ),
+                                );
+                              },
+                              addquantity: () async {
+                                await value.UpdateQuantity(
+                                  productId: product.id,
+                                  quantity: (product.quantity ?? 1) + 1,
+                                );
+                                await value.Getcarts();
+                              },
+                              removequantity: () async {
+                                if ((product.quantity ?? 1) > 1) {
+                                  await value.UpdateQuantity(
+                                    productId: product.id,
+                                    quantity: (product.quantity ?? 1) - 1,
+                                  );
+                                  await value.Getcarts();
+                                }
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.all(20),
+                        color: Colors.teal,
+                        child: Text(
+                          "Total Price: ${value.totalPrice}",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
                   );
                 }
               },

@@ -29,6 +29,8 @@ class Cartservice {
       data: {'productId': productId, 'quantity': quantity},
       options: Options(headers: {"Authorization": "Bearer $token"}),
     );
+
+    
   }
 
   static Future<void> UpdateQuantity({

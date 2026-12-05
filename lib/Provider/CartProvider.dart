@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 class Cartprovider extends ChangeNotifier {
   List<Productmodel>? products;
+
+  double totalPrice = 0;
   Future<void> Getcarts() async {
+    calcPrice();
     products = await Cartservice.Getcarts();
     notifyListeners();
   }
@@ -25,5 +28,17 @@ class Cartprovider extends ChangeNotifier {
   Future<void> DeleteProduct({required int productId}) async {
     await Cartservice.DeleteProduct(productId: productId);
     notifyListeners();
+  }
+
+  void calcPrice() {
+    totalPrice = 0;
+
+    if (products == null || products!.isEmpty) {
+      return;
+    }
+
+    for (var product in products!) {
+      totalPrice += product.price * (product.quantity ?? 1);
+    }
   }
 }
